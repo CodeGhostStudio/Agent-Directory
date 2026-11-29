@@ -3,8 +3,9 @@ import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { attachDatabasePool } from "@vercel/functions";
 import * as authSchema from "@/lib/auth/schema";
+import * as directorySchema from "@/lib/directory/schema";
 
-type DbInstance = NodePgDatabase<typeof authSchema>;
+type DbInstance = NodePgDatabase<typeof authSchema & typeof directorySchema>;
 
 function createMockDb(): DbInstance {
   console.warn("[AI Studio] Database not connected — using mock");
@@ -46,7 +47,8 @@ function createMockDb(): DbInstance {
     {
       get: (_target, prop) => {
         if (prop === "_") {
-          return { fullSchema: authSchema, schema: authSchema };
+          const combinedSchema = { ...authSchema, ...directorySchema };
+          return { fullSchema: combinedSchema, schema: combinedSchema };
         }
         if (prop === "query") {
           return new Proxy({}, { get: () => noOp });
@@ -105,7 +107,7 @@ try {
       console.warn("[AI Studio] Database pool warning:", err.message);
     });
     attachDatabasePool(pool);
-    db = drizzle(pool, { schema: { ...authSchema } });
+    db = drizzle(pool, { schema: { ...authSchema, ...directorySchema } });
   }
 } catch {
   pool = null;
