@@ -3,6 +3,8 @@ import Link from "next/link";
 import { NavBar } from "@/components/navbar";
 import { checkDbConnection } from "@/lib/db/client";
 
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   const result = await checkDbConnection();
   return (
